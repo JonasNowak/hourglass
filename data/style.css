@@ -1,0 +1,201 @@
+/* Hourglass Flow-style stylesheet. Every color resolves from the live GTK4
+   palette (@window_bg_color, @window_fg_color, @card_bg_color, @accent_color,
+   @accent_bg_color as maintained by Noctalia), so switching palettes or
+   dark/light mode updates the whole card live. */
+
+/* ---- Floating card windows (main + mini) ---- */
+window.hg-window {
+  border-radius: 18px;
+}
+
+/* ---- Timer card (380x256) ---- */
+.hg-icon-btn {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  opacity: 0.82;
+}
+.hg-icon-btn:hover {
+  opacity: 1;
+  background: alpha(@window_fg_color, 0.08);
+}
+
+.hg-title-label {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.hg-inline-entry {
+  font-size: 18px;
+  font-weight: 500;
+  border: none;
+  box-shadow: none;
+  background: none;
+  outline: none;
+  padding: 0 8px;
+}
+
+.hg-timer-digits {
+  font-size: 76px;
+  font-weight: 400;
+  font-feature-settings: "tnum";
+  letter-spacing: 0.01em;
+}
+
+.hg-axis-label {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.hg-play-circle {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: alpha(@accent_bg_color, 0.14);
+  color: @accent_color;
+}
+.hg-play-circle:hover {
+  background: alpha(@accent_bg_color, 0.22);
+}
+.hg-play-circle:active {
+  background: alpha(@accent_bg_color, 0.3);
+}
+
+.hg-ghost-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 7px 16px;
+  background: alpha(@window_fg_color, 0.07);
+  color: @window_fg_color;
+  font-size: 13px;
+  font-weight: 600;
+}
+.hg-ghost-btn:hover {
+  background: alpha(@window_fg_color, 0.12);
+}
+
+/* Hover-revealed chevrons / skip on the timer card. */
+.hg-step-btn {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  opacity: 0.65;
+}
+.hg-step-btn:hover {
+  opacity: 1;
+  background: alpha(@window_fg_color, 0.08);
+}
+
+/* ---- Compact pill (in-window + Hourglass Mini) ---- */
+.hg-mini-pill {
+  border: 1.5px solid alpha(@window_fg_color, 0.8);
+  border-radius: 18px;
+  background: @window_bg_color;
+}
+
+.hg-pill-digits {
+  font-size: 34px;
+  font-weight: 400;
+  font-feature-settings: "tnum";
+  letter-spacing: 0.01em;
+}
+
+/* ---- Shared view chrome (statistics / settings) ---- */
+.hg-view-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.hg-segmented {
+  border-radius: 999px;
+  background: alpha(@window_fg_color, 0.07);
+  padding: 3px;
+}
+.hg-segmented > button {
+  border: none;
+  box-shadow: none;
+  border-radius: 999px;
+  padding: 5px 0;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.hg-segmented > button:checked {
+  background: @window_bg_color;
+}
+
+.hg-headline {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.hg-range-label {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.hg-stat-section-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hg-summary-row {
+  font-size: 13px;
+}
+
+.hg-summary-value {
+  font-size: 13px;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+
+/* ---- Bottom navigation bar ([ stats | timer | settings ]) ---- */
+.hg-bottom-nav {
+  border-top: 1px solid alpha(@window_fg_color, 0.1);
+  padding: 6px 24px 10px;
+}
+.hg-bottom-nav > button {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  opacity: 0.72;
+}
+.hg-bottom-nav > button:hover {
+  opacity: 1;
+}
+.hg-bottom-nav > button.hg-nav-active {
+  opacity: 1;
+  background: alpha(@accent_bg_color, 0.14);
+  color: @accent_color;
+}
+
+/* ---- Duration picker popover ---- */
+.hg-preset-btn {
+  border: none;
+  box-shadow: none;
+  border-radius: 999px;
+  padding: 6px 13px;
+  background: alpha(@window_fg_color, 0.07);
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+.hg-preset-btn:hover {
+  background: alpha(@window_fg_color, 0.14);
+}
+
+/* ---- Cairo canvases: live accent color via .hg-accent-probe ---- */
+.hg-accent-probe {
+  color: @accent_color;
+}

@@ -1,0 +1,36 @@
+id          = "hourglass/hourglass"
+name        = "Hourglass"
+version     = "0.1.0"
+plugin_api  = 43
+author      = "hourglass"
+license     = "GPL-3.0-or-later"
+icon        = "hourglass"
+description = "Bar and desktop widgets for the Hourglass focus timer, driven by the local hourglass daemon over its status file and hourglass CLI."
+tags        = ["timer", "pomodoro", "focus", "hourglass"]
+
+[[setting]]
+key       = "hourglass_bin"
+type      = "string"
+label_key = "settings.hourglass_bin.label"
+default   = "hourglass"
+
+[[setting]]
+key       = "status_path"
+type      = "string"
+label_key = "settings.status_path.label"
+default   = ""
+
+[[widget]]
+id    = "hourglass"
+entry = "bar-widget.luau"
+
+  [widget.actions]
+  middle = "none"
+
+[[desktop_widget]]
+id    = "timer"
+entry = "desktop-timer.luau"
+
+[[desktop_widget]]
+id    = "daily"
+entry = "desktop-daily.luau"

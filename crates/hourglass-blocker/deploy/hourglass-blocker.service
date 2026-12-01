@@ -1,0 +1,17 @@
+[Unit]
+Description=Hourglass blocker host helper (manages the hourglass block in /etc/hosts)
+Documentation=file:///usr/share/doc/hourglass/README.md
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/hourglass-blocker --socket /run/hourglass-blocker.sock --hosts /etc/hosts
+Restart=on-failure
+# The daemon only rewrites lines inside the hourglass markers; keep the rest safe.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/hosts
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

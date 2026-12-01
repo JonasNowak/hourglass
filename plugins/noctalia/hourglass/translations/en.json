@@ -1,0 +1,4 @@
+{
+  "settings.hourglass_bin.label": "hourglass binary",
+  "settings.status_path.label": "Status file path (empty = $XDG_RUNTIME_DIR/hourglass/status.json)"
+}
