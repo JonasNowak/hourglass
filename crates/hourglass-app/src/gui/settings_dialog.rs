@@ -476,15 +476,20 @@ impl SettingsView {
 
         let nav = bottom_nav("settings");
 
-        let root = gtk::Box::new(gtk::Orientation::Vertical, 8);
-        root.set_margin_top(14);
-        root.set_margin_start(18);
-        root.set_margin_end(18);
+        let inner = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        inner.set_margin_top(14);
+        inner.set_margin_start(18);
+        inner.set_margin_end(18);
+        inner.set_vexpand(true);
+        inner.set_hexpand(true);
+        inner.append(&title);
+        inner.append(&seg);
+        inner.append(&pages);
+        inner.append(&nav);
+
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
         root.set_size_request(380, 520);
-        root.append(&title);
-        root.append(&seg);
-        root.append(&pages);
-        root.append(&nav);
+        root.append(&inner);
 
         let view = Rc::new(Self {
             root,

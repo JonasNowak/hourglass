@@ -136,19 +136,24 @@ impl StatsView {
 
         let nav = bottom_nav("stats");
 
-        let root = gtk::Box::new(gtk::Orientation::Vertical, 8);
-        root.set_margin_top(14);
-        root.set_margin_start(18);
-        root.set_margin_end(18);
+        let inner = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        inner.set_margin_top(14);
+        inner.set_margin_start(18);
+        inner.set_margin_end(18);
+        inner.set_vexpand(true);
+        inner.set_hexpand(true);
+        inner.append(&header);
+        inner.append(&seg);
+        inner.append(&headline);
+        inner.append(&range_row);
+        inner.append(&chart);
+        inner.append(&axis);
+        inner.append(&body_scroll);
+        inner.append(&nav);
+
+        let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
         root.set_size_request(380, 560);
-        root.append(&header);
-        root.append(&seg);
-        root.append(&headline);
-        root.append(&range_row);
-        root.append(&chart);
-        root.append(&axis);
-        root.append(&body_scroll);
-        root.append(&nav);
+        root.append(&inner);
 
         let view = Rc::new(Self {
             root,

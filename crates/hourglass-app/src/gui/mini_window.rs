@@ -3,24 +3,25 @@
 //! double-click or the hover button to expand into the main card. Mango
 //! matches all Hourglass windows by `app_id` in `config.conf`.
 
-use adw::prelude::*;
 use gtk::glib::{self, clone};
+use gtk::prelude::*;
 
 use super::{fmt_time, run_cmd, snapshot, SharedApp, SHOW_REQUESTED};
 use hourglass_core::phase::SessionState;
 
 pub struct MiniWindow {
-    win: adw::Window,
+    win: gtk::Window,
     time_label: gtk::Label,
 }
 
 impl MiniWindow {
     pub fn new(app: &adw::Application, state: &SharedApp) -> Self {
-        let win = adw::Window::new();
+        let win = gtk::Window::new();
         win.set_application(Some(app));
         win.set_title(Some("Hourglass Mini"));
         win.set_default_size(176, 72);
         win.set_resizable(false);
+        win.set_decorated(false);
         win.set_hide_on_close(true);
         win.add_css_class("hg-window");
 
@@ -57,7 +58,7 @@ impl MiniWindow {
 
         let handle = gtk::WindowHandle::new();
         handle.set_child(Some(&pill));
-        win.set_content(Some(&handle));
+        win.set_child(Some(&handle));
 
         win.connect_close_request(|w| {
             w.set_visible(false);

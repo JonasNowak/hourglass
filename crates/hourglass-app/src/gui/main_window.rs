@@ -31,7 +31,7 @@ struct DotsState {
 }
 
 pub struct MainWindow {
-    pub win: adw::ApplicationWindow,
+    pub win: gtk::ApplicationWindow,
     stack: gtk::Stack,
     // Timer view.
     time_label: gtk::Label,
@@ -58,9 +58,10 @@ pub struct MainWindow {
 
 impl MainWindow {
     pub fn new(app: &adw::Application, state: &SharedApp) -> Self {
-        let win = adw::ApplicationWindow::new(app);
+        let win = gtk::ApplicationWindow::new(app);
         win.set_title(Some("Hourglass"));
         win.set_resizable(false);
+        win.set_decorated(false);
         win.set_default_size(CARD_W, TIMER_H);
         win.add_css_class("hg-window");
 
@@ -300,7 +301,6 @@ impl MainWindow {
         let stack = gtk::Stack::new();
         stack.set_hhomogeneous(false);
         stack.set_vhomogeneous(false);
-        stack.set_interpolate_size(true);
         stack.set_transition_type(gtk::StackTransitionType::Crossfade);
         stack.set_transition_duration(180);
         stack.add_named(&timer_view, Some("timer"));
@@ -310,7 +310,7 @@ impl MainWindow {
 
         let handle = gtk::WindowHandle::new();
         handle.set_child(Some(&stack));
-        win.set_content(Some(&handle));
+        win.set_child(Some(&handle));
 
         // Closing the main window hides it so the daemon + tray keep running (§5.5).
         win.connect_close_request(|w| {
@@ -470,15 +470,19 @@ impl MainWindow {
         let actions = gio::SimpleActionGroup::new();
         {
             let act = gio::SimpleAction::new("view", Some(&String::static_variant_type()));
+            let win2 = win.clone();
             let stack2 = stack.clone();
             let stats2 = stats.clone();
+            let settings2 = settings.clone();
             let state2 = state.clone();
             act.connect_activate(move |_, param| {
                 let name = param.and_then(|p| p.str()).unwrap_or("timer").to_string();
-                if name == "stats" {
-                    stats2.refresh(&state2);
+                match name.as_str() {
+                    "stats" => stats2.refresh(&state2),
+                    "settings" => settings2.show_page("timer", &state2),
+                    _ => {}
                 }
-                stack2.set_visible_child_name(&name);
+                set_card_view(&win2, &stack2, &name);
             });
             actions.add_action(&act);
         }
@@ -513,10 +517,11 @@ impl MainWindow {
         {
             let click = gtk::GestureClick::new();
             let state2 = state.clone();
+            let win2 = win.clone();
             let stack2 = stack.clone();
             click.connect_pressed(move |_, n_press, _, _| {
                 if n_press == 2 {
-                    stack2.set_visible_child_name("timer");
+                    set_card_view(&win2, &stack2, "timer");
                 } else {
                     let running = snapshot(&state2).state == SessionState::Running;
                     run_cmd(&state2, false, move |e, now| if running {
@@ -529,8 +534,9 @@ impl MainWindow {
             pill_view.add_controller(click);
         }
         {
+            let win2 = win.clone();
             let stack2 = stack.clone();
-            pill_expand.connect_clicked(move |_| stack2.set_visible_child_name("timer"));
+            pill_expand.connect_clicked(move |_| set_card_view(&win2, &stack2, "timer"));
         }
         {
             let motion = gtk::EventControllerMotion::new();
@@ -565,11 +571,12 @@ impl MainWindow {
         }
     }
 
-    pub fn window(&self) -> adw::ApplicationWindow {
+    pub fn window(&self) -> gtk::ApplicationWindow {
         self.win.clone()
     }
 
     pub fn present(&self) {
+        resize_to_view(&self.win, &self.stack);
         self.win.present();
     }
 
@@ -585,14 +592,14 @@ impl MainWindow {
             "settings" => self.settings.show_page("timer", state),
             _ => {}
         }
-        self.stack.set_visible_child_name(name);
+        set_card_view(&self.win, &self.stack, name);
         self.win.present();
     }
 
     /// Open the settings view on a specific page (`timer`/`tags`/`alerts`/`more`).
     pub fn show_settings(&self, page: &str, state: &SharedApp) {
         self.settings.show_page(page, state);
-        self.stack.set_visible_child_name("settings");
+        set_card_view(&self.win, &self.stack, "settings");
         self.win.present();
     }
 
@@ -602,7 +609,7 @@ impl MainWindow {
         if self.stack.visible_child_name().as_deref() == Some("timer") {
             self.win.set_visible(false);
         } else {
-            self.stack.set_visible_child_name("timer");
+            set_card_view(&self.win, &self.stack, "timer");
         }
     }
 
@@ -688,6 +695,35 @@ impl MainWindow {
             && self.title_entry.text().as_str() != s.title
         {
             self.title_entry.set_text(&s.title);
+        }
+    }
+}
+
+/// Switch the card to `name` and resize the window to fit that view.
+///
+/// GTK4 sizes a window from its default size (clamped by the content
+/// minimum), so a non-resizable window only changes size when the default
+/// size is re-asserted — measuring the visible child keeps each view's
+/// `set_size_request` the single source of truth for its card size.
+fn set_card_view(win: &gtk::ApplicationWindow, stack: &gtk::Stack, name: &str) {
+    stack.set_visible_child_name(name);
+    resize_to_view(win, stack);
+}
+
+/// Resize the window to the current stack child's minimum size request.
+fn resize_to_view(win: &gtk::ApplicationWindow, stack: &gtk::Stack) {
+    if let Some(child) = stack.visible_child() {
+        let (w, _, _, _) = child.measure(gtk::Orientation::Horizontal, -1);
+        let (h, _, _, _) = child.measure(gtk::Orientation::Vertical, w);
+        let (w, h) = (w.max(1), h.max(1));
+        let changed = (win.width(), win.height()) != (w, h);
+        win.set_default_size(w, h);
+        // Compositors like MangoWC lock a floating xdg_toplevel's geometry on
+        // map and ignore client size updates while mapped; cycling visibility
+        // forces a fresh configure at the new size.
+        if changed && win.is_visible() && !win.is_fullscreen() {
+            win.set_visible(false);
+            win.set_visible(true);
         }
     }
 }
