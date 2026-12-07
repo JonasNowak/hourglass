@@ -1,11 +1,7 @@
 //! Hourglass entry point: dispatches CLI subcommands (§11.5) or starts the
 //! single-instance daemon + GTK4/libadwaita GUI (§12).
 
-mod app;
-mod blocker_client;
-mod cli;
-mod dbus;
-mod gui;
+use hourglass_app::{app, cli, dbus, gui};
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

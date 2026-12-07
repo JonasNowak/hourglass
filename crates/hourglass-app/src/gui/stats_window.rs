@@ -303,6 +303,13 @@ impl StatsView {
         self.root.upcast_ref()
     }
 
+    pub fn show_period(self: &Rc<Self>, idx: usize, state: &SharedApp) {
+        if let Some(btn) = self.period_btns.get(idx) {
+            btn.set_active(true);
+        }
+        self.refresh(state);
+    }
+
     fn rebuild_tag_menu(&self, tag_submenu: &gio::Menu, state: &SharedApp) {
         while tag_submenu.n_items() > 0 {
             tag_submenu.remove(0);

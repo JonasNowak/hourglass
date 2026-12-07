@@ -157,6 +157,7 @@ impl MainWindow {
 
         let dots_area = gtk::DrawingArea::new();
         dots_area.set_content_height(14);
+        dots_area.set_content_width(dots_width(*dots_state.borrow()));
         dots_area.set_valign(gtk::Align::Center);
         dots_area.add_css_class("hg-accent-probe");
         {
@@ -600,6 +601,13 @@ impl MainWindow {
     pub fn show_settings(&self, page: &str, state: &SharedApp) {
         self.settings.show_page(page, state);
         set_card_view(&self.win, &self.stack, "settings");
+        self.win.present();
+    }
+
+    /// Open the statistics view on a specific period index (`0=D, 1=W, 2=M, 3=Y`).
+    pub fn show_stats_period(&self, idx: usize, state: &SharedApp) {
+        self.stats.show_period(idx, state);
+        set_card_view(&self.win, &self.stack, "stats");
         self.win.present();
     }
 

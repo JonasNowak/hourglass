@@ -120,6 +120,10 @@ impl MiniWindow {
         self.time_label.set_text(&fmt_time(s.remaining));
     }
 
+    pub fn window(&self) -> gtk::Window {
+        self.win.clone()
+    }
+
     pub fn present(&self) {
         self.win.present();
     }

@@ -3,11 +3,11 @@
 //! windows, tray, audio, and desktop notifications.
 
 mod audio;
-mod main_window;
-mod mini_window;
+pub mod main_window;
+pub mod mini_window;
 mod notify;
-mod settings_dialog;
-mod stats_window;
+pub mod settings_dialog;
+pub mod stats_window;
 mod tray;
 
 use std::rc::Rc;
@@ -128,7 +128,7 @@ pub fn bottom_nav(active: &str) -> gtk::Box {
 }
 
 
-fn load_css_and_icons() {
+pub fn load_css_and_icons() {
     let provider = gtk::CssProvider::new();
     provider.load_from_data(include_str!("../../../../data/style.css"));
     if let Some(display) = gtk::gdk::Display::default() {
