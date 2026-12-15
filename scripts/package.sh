@@ -157,19 +157,28 @@ if has_format "deb" || has_format "rpm"; then
         exit 1
     fi
 
-    export VERSION NFPM_ARCH BIN_DIR
+    NFPM_CFG="$(mktemp "$ROOT_DIR/.nfpm-XXXXXX.yaml")"
+    trap 'rm -f "$NFPM_CFG"' EXIT
+    sed \
+        -e "s|\${VERSION}|${VERSION}|g" \
+        -e "s|\${NFPM_ARCH}|${NFPM_ARCH}|g" \
+        -e "s|\${BIN_DIR}|${BIN_DIR}|g" \
+        packaging/nfpm.yaml > "$NFPM_CFG"
 
     if has_format "deb"; then
         DEB_OUT="$OUT_DIR/hourglass_${VERSION}_${DEB_ARCH}.deb"
         echo "==> Creating $DEB_OUT"
-        nfpm package --config packaging/nfpm.yaml --packager deb --target "$DEB_OUT"
+        nfpm package --config "$NFPM_CFG" --packager deb --target "$DEB_OUT"
     fi
 
     if has_format "rpm"; then
         RPM_OUT="$OUT_DIR/hourglass-${VERSION}-1.${RPM_ARCH}.rpm"
         echo "==> Creating $RPM_OUT"
-        nfpm package --config packaging/nfpm.yaml --packager rpm --target "$RPM_OUT"
+        nfpm package --config "$NFPM_CFG" --packager rpm --target "$RPM_OUT"
     fi
+
+    rm -f "$NFPM_CFG"
+    trap - EXIT
 fi
 
 (
