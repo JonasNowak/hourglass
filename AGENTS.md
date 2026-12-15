@@ -18,8 +18,8 @@ hourglass/
 │   ├── hourglass-store/            # SQLite persistence ($XDG_DATA_HOME/hourglass/hourglass.db)
 │   ├── hourglass-app/              # `hourglass` binary: daemon, D-Bus IPC, CLI, MCP server, GTK4/Adw GUI, SNI tray, audio
 │   └── hourglass-blocker/          # `hourglass-blocker` binary: root Unix-socket helper for /etc/hosts (§7)
-├── packaging/                      # nFPM spec (`nfpm.yaml`), systemd service, and postinstall hook for .deb/.rpm
-├── scripts/package.sh              # Local & CI packaging runner (.tar.xz, .deb, .rpm)
+├── packaging/                      # nFPM spec (`nfpm.yaml`), AUR (`aur/PKGBUILD`, `aur/.SRCINFO`), systemd service, and postinstall hook
+├── scripts/                        # Packaging (`package.sh`) and AUR updater (`update-aur.sh`) scripts
 ├── .github/workflows/              # CI (`ci.yml`) and multi-arch release runner (`release.yml`)
 └── data/
     ├── dev.hourglass.Hourglass.desktop  # Freedesktop desktop entry

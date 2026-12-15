@@ -1,0 +1,41 @@
+# Maintainer: Jonas Nowak <jonasmaxnowak@gmail.com>
+pkgname=hourglass-pomodoro-bin
+_pkgname=hourglass
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Local-only Pomodoro focus timer for Linux (prebuilt binary)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/JonasNowak/hourglass"
+license=('GPL-3.0-or-later')
+depends=(
+	'alsa-lib'
+	'cairo'
+	'gcc-libs'
+	'glib2'
+	'glibc'
+	'gtk4'
+	'hicolor-icon-theme'
+	'libadwaita'
+)
+optdepends=(
+	'pipewire-alsa: ALSA audio routing under PipeWire'
+)
+provides=('hourglass-pomodoro')
+conflicts=('hourglass-pomodoro' "$_pkgname")
+options=('!strip' '!debug')
+source_x86_64=("$_pkgname-$pkgver-linux-x86_64.tar.xz::$url/releases/download/v$pkgver/$_pkgname-$pkgver-linux-x86_64.tar.xz")
+source_aarch64=("$_pkgname-$pkgver-linux-aarch64.tar.xz::$url/releases/download/v$pkgver/$_pkgname-$pkgver-linux-aarch64.tar.xz")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+	local _root="$srcdir/$_pkgname-$pkgver-linux-$CARCH"
+	install -Dm755 "$_root/bin/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
+	install -Dm755 "$_root/bin/$_pkgname-blocker" "$pkgdir/usr/bin/$_pkgname-blocker"
+	install -Dm644 "$_root/lib/systemd/system/$_pkgname-blocker.service" \
+		"$pkgdir/usr/lib/systemd/system/$_pkgname-blocker.service"
+	install -d "$pkgdir/usr/share"
+	cp -a "$_root/share/." "$pkgdir/usr/share/"
+	find "$pkgdir/usr/share" -type d -exec chmod 755 {} +
+	find "$pkgdir/usr/share" -type f -exec chmod 644 {} +
+}
