@@ -1,7 +1,7 @@
 //! Main window: Flow-style borderless floating card (drag anywhere via
 //! gtk::WindowHandle) hosting the timer, in-window compact pill, statistics,
-//! and settings views in one smoothly resizing `gtk::Stack`. Noctalia's live
-//! GTK4 palette colors the card and the Cairo canvases (`.hg-accent-probe`).
+//! and settings views in one smoothly resizing `gtk::Stack`. The active GTK4 /
+//! libadwaita palette colors the card and the Cairo canvases (`.hg-accent-probe`).
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -726,8 +726,8 @@ fn resize_to_view(win: &gtk::ApplicationWindow, stack: &gtk::Stack) {
         let (w, h) = (w.max(1), h.max(1));
         let changed = (win.width(), win.height()) != (w, h);
         win.set_default_size(w, h);
-        // Compositors like MangoWC lock a floating xdg_toplevel's geometry on
-        // map and ignore client size updates while mapped; cycling visibility
+        // Some tiling Wayland compositors lock a floating xdg_toplevel's geometry
+        // on map and ignore client size updates while mapped; cycling visibility
         // forces a fresh configure at the new size.
         if changed && win.is_visible() && !win.is_fullscreen() {
             win.set_visible(false);

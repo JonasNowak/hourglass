@@ -23,6 +23,7 @@ usage:
   hourglass status | tags | get-phase | get-time | get-title | get-tag
   hourglass get-all-tags | get-state | get-duration <phase> | get-timer-status
   hourglass today-stats | quote | settings
+  hourglass mcp                              (stdio MCP server for AI agents)
 
 Running `hourglass` with no subcommand opens the Hourglass app.
 Mutating subcommands print the current status JSON."
@@ -158,7 +159,7 @@ fn spawn_background_daemon() {
         .spawn();
 }
 
-fn ensure_daemon(conn: &Connection) {
+pub(crate) fn ensure_daemon(conn: &Connection) {
     let dbus = zbus::blocking::fdo::DBusProxy::new(conn).ok();
     let owned = dbus
         .as_ref()
@@ -189,7 +190,7 @@ fn map_err(e: zbus::Error) -> String {
     }
 }
 
-fn call<A>(conn: &Connection, method: &str, args: &A) -> Result<String, String>
+pub(crate) fn call<A>(conn: &Connection, method: &str, args: &A) -> Result<String, String>
 where
     A: zbus::zvariant::DynamicType + serde::ser::Serialize,
 {

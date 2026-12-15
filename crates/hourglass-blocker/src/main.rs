@@ -76,7 +76,9 @@ fn handle(req: &Request, hosts_file: &std::path::Path) -> Result<(), String> {
     };
     if updated != content {
         hosts::write_file(hosts_file, &updated).map_err(|e| e.to_string())?;
-        flush_caches();
+        if hosts_file == std::path::Path::new("/etc/hosts") {
+            flush_caches();
+        }
     }
     Ok(())
 }

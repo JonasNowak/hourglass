@@ -151,7 +151,7 @@ impl Store {
                 tag.title,
                 tag.color,
                 tag.order,
-                tag.preset.as_ref().map(|p| serde_json::to_string(p)).transpose()?,
+                tag.preset.as_ref().map(serde_json::to_string).transpose()?,
             ],
         )?;
         Ok(())

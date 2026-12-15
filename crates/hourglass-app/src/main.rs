@@ -1,7 +1,7 @@
 //! Hourglass entry point: dispatches CLI subcommands (§11.5) or starts the
 //! single-instance daemon + GTK4/libadwaita GUI (§12).
 
-use hourglass_app::{app, cli, dbus, gui};
+use hourglass_app::{app, cli, dbus, gui, mcp};
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -122,6 +122,9 @@ fn main() {
         if first == "-h" || first == "--help" {
             println!("{}", cli::usage());
             return;
+        }
+        if first == "mcp" {
+            mcp::run();
         }
         if cli::is_subcommand(first) {
             cli::run(&raw_args);

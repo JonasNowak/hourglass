@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Application
+Name=Hourglass
+GenericName=Focus Timer
+Comment=Local-only Pomodoro focus timer living in the system tray
+Exec=hourglass
+Icon=hourglass
+Terminal=false
+Categories=Utility;Clock;GTK;
+StartupNotify=true
+StartupWMClass=dev.hourglass.Hourglass
+Actions=StartPause;MiniTimer;Stats;
+
+[Desktop Action StartPause]
+Name=Start / Pause Timer
+Exec=hourglass toggle
+
+[Desktop Action MiniTimer]
+Name=Open Mini Timer
+Exec=hourglass mini
+
+[Desktop Action Stats]
+Name=Statistics
+Exec=hourglass stats

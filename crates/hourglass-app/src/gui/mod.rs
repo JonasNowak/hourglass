@@ -44,10 +44,34 @@ pub fn run_cmd(
 
 pub static SHOW_REQUESTED: AtomicBool = AtomicBool::new(false);
 pub static HIDE_REQUESTED: AtomicBool = AtomicBool::new(false);
+pub static TOGGLE_WINDOW_REQUESTED: AtomicBool = AtomicBool::new(false);
 pub static MINI_REQUESTED: AtomicBool = AtomicBool::new(false);
 pub static STATS_REQUESTED: AtomicBool = AtomicBool::new(false);
+pub static SETTINGS_REQUESTED: AtomicBool = AtomicBool::new(false);
 pub static QUIT_REQUESTED: AtomicBool = AtomicBool::new(false);
+pub static WINDOW_VISIBLE: AtomicBool = AtomicBool::new(false);
 static ACTIVATED: AtomicBool = AtomicBool::new(false);
+static ACTIVATION_TOKEN: Mutex<Option<String>> = Mutex::new(None);
+
+/// Record an XDG activation token supplied by the system tray host so GTK can
+/// raise the window on Wayland compositors.
+pub fn set_activation_token(token: Option<String>) {
+    if let Some(tok) = token {
+        if !tok.is_empty() {
+            if let Ok(mut slot) = ACTIVATION_TOKEN.lock() {
+                *slot = Some(tok);
+            }
+        }
+    }
+}
+
+fn apply_activation_token(win: &impl IsA<gtk::Window>) {
+    if let Ok(mut slot) = ACTIVATION_TOKEN.lock() {
+        if let Some(tok) = slot.take() {
+            win.set_startup_id(&tok);
+        }
+    }
+}
 
 /// Convenience: current §3.3 status + UI flags under one lock acquisition.
 pub struct Snapshot {
@@ -219,10 +243,31 @@ pub fn run(
         ] {
             app.add_action(&make_action(name, &gui, app));
         }
+        let tray_ctrl: Option<tray::TrayController> = tray_rx
+            .lock()
+            .expect("tray rx")
+            .take()
+            .map(|trx| tray::spawn(state.clone(), trx));
+
+        // Keep tray menu's Show/Hide label synced with main window visibility.
+        {
+            let tray_c = tray_ctrl.clone();
+            gui.main.window().connect_visible_notify(move |w| {
+                WINDOW_VISIBLE.store(w.is_visible(), Ordering::SeqCst);
+                if let Some(t) = &tray_c {
+                    t.refresh();
+                }
+            });
+        }
+
         let quit = gio::SimpleAction::new("quit", None);
         {
             let app_c = app.clone();
+            let tray_c = tray_ctrl.clone();
             quit.connect_activate(move |_, _| {
+                if let Some(t) = &tray_c {
+                    t.shutdown();
+                }
                 cleanup_runtime_files();
                 app_c.quit();
             });
@@ -240,28 +285,47 @@ pub fn run(
             });
         }
 
-        // §11.3 event + IPC request pump.
+        // §11.3 event + IPC + tray request pump.
         let rx = rx.clone();
         {
             let gui = gui.clone();
             let app_c = app.clone();
+            let tray_c = tray_ctrl.clone();
             glib::timeout_add_local(std::time::Duration::from_millis(100), move || {
                 if QUIT_REQUESTED.swap(false, Ordering::SeqCst) {
+                    if let Some(t) = &tray_c {
+                        t.shutdown();
+                    }
                     cleanup_runtime_files();
                     app_c.quit();
                     return glib::ControlFlow::Break;
                 }
+                if TOGGLE_WINDOW_REQUESTED.swap(false, Ordering::SeqCst) {
+                    if gui.main.window().is_visible() {
+                        gui.main.hide();
+                    } else {
+                        apply_activation_token(&gui.main.window());
+                        gui.main.present();
+                    }
+                }
                 if SHOW_REQUESTED.swap(false, Ordering::SeqCst) {
+                    apply_activation_token(&gui.main.window());
                     gui.main.present();
                 }
                 if HIDE_REQUESTED.swap(false, Ordering::SeqCst) {
                     gui.main.hide();
                 }
                 if MINI_REQUESTED.swap(false, Ordering::SeqCst) {
+                    apply_activation_token(&gui.mini.window());
                     gui.mini.present();
                 }
                 if STATS_REQUESTED.swap(false, Ordering::SeqCst) {
+                    apply_activation_token(&gui.main.window());
                     gui.main.show_view("stats", &gui.state);
+                }
+                if SETTINGS_REQUESTED.swap(false, Ordering::SeqCst) {
+                    apply_activation_token(&gui.main.window());
+                    gui.main.show_view("settings", &gui.state);
                 }
                 loop {
                     let item = match rx.lock().expect("event rx").try_recv() {
@@ -281,9 +345,6 @@ pub fn run(
             });
         }
 
-        if let Some(trx) = tray_rx.lock().expect("tray rx").take() {
-            tray::spawn(state.clone(), trx);
-        }
         audio::start_metronome(state.clone());
         gui.main.refresh(&state);
         gui.mini.refresh(&state);

@@ -363,12 +363,9 @@ The `hourglass` command wraps the IPC interface, subcommands as §11.1–11.2, a
 
 | Surface | Content | Controls |
 |---|---|---|
+| System tray icon (`StatusNotifierItem`) | Dynamic state/progress icon (all §5.6 styles + break tint), countdown title/label, tooltip with cycle & today's summary/streak | Left-click = Show/Hide window, Middle-click = Start/Pause, Menu = Status & Today summary, Start/Pause, Skip, Restart, Tag picker, Show/Hide, Mini, Stats, Settings, Quit |
 | Main window | Phase, remaining time, cycle progress dots, Start/Pause, Skip, Restart cycle, Previous/Next, title, tag picker | full |
 | Mini window | Compact floating timer (`Hourglass Mini`) | Start/Pause, Skip, Expand |
-| Tray icon | State, remaining time, session title, break tint | Start/Pause, Skip, Restart, Open, Mini, Stats, Quit |
-| Noctalia bar widget | Phase glyph + `m:ss · k/N` | Click = Open, Right-click = Start/Pause, Middle-click = Mini |
-| Noctalia desktop timer | Big countdown, phase, cycle position | Start/Pause, Skip |
-| Noctalia desktop daily | Hourglasses today + focus time + streak + daily quote | none |
 
 ---
 

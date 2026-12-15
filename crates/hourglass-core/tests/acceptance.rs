@@ -115,8 +115,7 @@ fn pause_resume_and_restore_reconstruct_remaining() {
 /// "Start Hourglasses Automatically" is on; otherwise pending.
 #[test]
 fn skip_from_break_respects_auto_start_hourglasses() {
-    let mut settings = Settings::default();
-    settings.auto_start_hourglasses = true;
+    let settings = Settings { auto_start_hourglasses: true, ..Settings::default() };
     let mut e = Engine::new(settings).unwrap();
     e.start(T0).unwrap();
     e.poll(T0 + HOURGLASS_SECS); // → pending short break
@@ -171,8 +170,7 @@ fn previous_clamps_restarts_and_commitment_locks() {
     assert_eq!(e.title(), "Deep work");
 
     // Commitment Mode: running Hourglass rejects pause/skip/reset/previous/next.
-    let mut settings = Settings::default();
-    settings.commitment_mode = true;
+    let settings = Settings { commitment_mode: true, ..Settings::default() };
     let mut e = Engine::new(settings).unwrap();
     e.start(T0).unwrap();
     for res in [
@@ -444,8 +442,7 @@ fn in_session_duration_change() {
 /// §4.4 — auto-start Breaks after a completed Hourglass.
 #[test]
 fn auto_start_breaks_after_hourglass() {
-    let mut settings = Settings::default();
-    settings.auto_start_breaks = true;
+    let settings = Settings { auto_start_breaks: true, ..Settings::default() };
     let mut e = Engine::new(settings).unwrap();
     e.start(T0).unwrap();
     let events = e.poll(T0 + HOURGLASS_SECS);

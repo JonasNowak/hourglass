@@ -1,7 +1,7 @@
-/* Hourglass Flow-style stylesheet. Every color resolves from the live GTK4
-   palette (@window_bg_color, @window_fg_color, @card_bg_color, @accent_color,
-   @accent_bg_color as maintained by Noctalia), so switching palettes or
-   dark/light mode updates the whole card live. */
+/* Hourglass Flow-style stylesheet. Every color resolves from the live GTK4 /
+   libadwaita palette (@window_bg_color, @window_fg_color, @card_bg_color,
+   @accent_color, @accent_bg_color), so switching system themes or dark/light
+   mode updates the whole card live. */
 
 /* ---- Floating card windows (main + mini) ---- */
 window.hg-window {

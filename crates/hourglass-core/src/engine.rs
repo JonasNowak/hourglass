@@ -53,7 +53,7 @@ fn slot_phase(slot: usize, cycle_length: u32) -> Phase {
     let total = 2 * cycle_length as usize + 1;
     if slot + 1 == total {
         Phase::LongBreak
-    } else if slot % 2 == 0 {
+    } else if slot.is_multiple_of(2) {
         Phase::Hourglass
     } else {
         Phase::ShortBreak
@@ -215,7 +215,7 @@ impl Engine {
             cycle_progress: self.cycle_progress(),
             cycle_length: self.settings.cycle_length,
             will_complete_at: (self.state == SessionState::Running)
-                .then(|| self.will_complete_at)
+                .then_some(self.will_complete_at)
                 .flatten()
                 .map(crate::time::iso8601_utc),
         }

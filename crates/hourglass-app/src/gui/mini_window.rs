@@ -1,7 +1,6 @@
 //! Mini window (§5.5): the compact pill as a separate `Hourglass Mini` window
 //! (176×72) mirroring the in-window compact pill: click to toggle start/pause,
-//! double-click or the hover button to expand into the main card. Mango
-//! matches all Hourglass windows by `app_id` in `config.conf`.
+//! double-click or the hover button to expand into the main card.
 
 use gtk::glib::{self, clone};
 use gtk::prelude::*;

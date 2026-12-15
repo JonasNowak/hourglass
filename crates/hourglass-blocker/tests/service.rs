@@ -25,7 +25,7 @@ fn start_helper() -> Helper {
     let socket = dir.path().join("blocker.sock");
     let hosts = dir.path().join("hosts");
     std::fs::write(&hosts, "127.0.0.1 localhost\n::1 localhost\n").unwrap();
-    let child = Command::new(env!("CARGO_BIN_EXE_hourglass-blocker"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_hourglass-blocker"))
         .arg("--socket").arg(&socket)
         .arg("--hosts").arg(&hosts)
         .stdout(Stdio::null())
@@ -39,6 +39,8 @@ fn start_helper() -> Helper {
         }
         std::thread::sleep(Duration::from_millis(20));
     }
+    let _ = child.kill();
+    let _ = child.wait();
     panic!("helper did not bind its socket");
 }
 
@@ -47,8 +49,7 @@ fn request(socket_dir: &tempfile::TempDir, body: &str) -> String {
     stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
     stream.write_all(body.as_bytes()).unwrap();
     stream.write_all(b"\n").unwrap();
-    let line = BufReader::new(stream).lines().next().unwrap().unwrap();
-    line
+    BufReader::new(stream).lines().next().unwrap().unwrap()
 }
 
 #[test]

@@ -83,7 +83,7 @@ pub fn write_autostart(enabled: bool, show_window: bool) {
         let _ = std::fs::write(
             &file,
             format!(
-                "[Desktop Entry]\nType=Application\nName=Hourglass\nExec={exec_line}\nIcon=hourglass\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
+                "[Desktop Entry]\nType=Application\nName=Hourglass\nComment=Local-only Pomodoro focus timer\nExec={exec_line}\nIcon=hourglass\nStartupWMClass=dev.hourglass.Hourglass\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
             ),
         );
     } else {

@@ -30,11 +30,13 @@ fn record(tag: &str) -> SessionRecord {
 #[test]
 fn settings_roundtrip() {
     let (store, _d) = tmp_store();
-    let mut s = Settings::default();
-    s.hourglass_minutes = 45;
-    s.cycle_length = 6;
-    s.commitment_mode = true;
-    s.auto_start_hourglasses = true;
+    let s = Settings {
+        hourglass_minutes: 45,
+        cycle_length: 6,
+        commitment_mode: true,
+        auto_start_hourglasses: true,
+        ..Settings::default()
+    };
     store.save_settings(&s).unwrap();
     assert_eq!(store.load_settings().unwrap(), s);
 }
